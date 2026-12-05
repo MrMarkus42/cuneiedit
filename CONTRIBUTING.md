@@ -135,7 +135,8 @@ full programmer's editor. Primary platform is macOS; Windows and Linux follow.
 - **Every release is signed.** Releases are only made by pushing a tag `v<version>` (equal to
   the version in `Cargo.toml`); `.github/workflows/release.yml` builds macOS and Windows,
   writes `update.txt` and signs it with the secret `CUNEIEDIT_UPDATE_KEY`, and fails without it.
-  Never create or edit releases by hand. The secret key is kept offline by the owner; losing
+  It adds `SHA256SUMS.txt` and creates the release as a draft: the owner checks the draft and
+  publishes it (updates only see published releases). Never create releases by hand. The secret key is kept offline by the owner; losing
   it means old versions can no longer update. To change keys, add the new public key to
   `PUBLIC_KEYS` one release before signing with it.
 - GitHub Actions are pinned by commit SHA (version as comment; Dependabot updates them);
@@ -161,7 +162,7 @@ cargo clippy --all-targets
 cargo fmt --all
 (cd fuzz && cargo +nightly fuzz run open -- -max_total_time=60)   # fuzz one target (nightly)
 ./packaging/macos/build-dmg.sh         # .app bundle and .dmg in target/dmg
-git tag -a v0.3.2 -m "Release notes" && git push origin v0.3.2   # signed release via CI
+git tag -a v0.3.3 -m "Release notes" && git push origin v0.3.3   # signed draft release via CI
 ```
 
 - Open `cuneiedit.code-workspace` in VS Code: recommended extensions, clippy on save, tasks for
@@ -216,7 +217,7 @@ cargo run -q -p cuneiedit-app --example app_icon -- target/installer/CuneiEdit.i
 ```
 
 then on Windows (with the `.exe` and `.ico` in the same places under `target`):
-`ISCC.exe /DAppVersion=0.3.2 /DSourceExe=..\..\target\x86_64-pc-windows-gnu\release\cuneiedit.exe packaging\windows\cuneiedit.iss`.
+`ISCC.exe /DAppVersion=0.3.3 /DSourceExe=..\..\target\x86_64-pc-windows-gnu\release\cuneiedit.exe packaging\windows\cuneiedit.iss`.
 
 ## Decisions
 
@@ -318,7 +319,7 @@ The feature checklist (menu by menu, with status and waves) is
 Keep this section up to date at the end of every working session, so work can continue
 seamlessly from here.
 
-**State (2026-11-15):** version 0.3.0 (beta) was the first release under the name CuneiEdit
+**State (2026-12-05):** version 0.3.0 (beta) was the first release under the name CuneiEdit
 (DMG, macOS ZIP, Windows EXE and ZIP, signed `update.txt`): all features of
 `docs/features.md` waves 1–3, 60 languages, Unicode printing, Windows print dialog,
 large-file performance, signed updates, fuzzing, hardened runtime. CI is green on macOS,
@@ -329,16 +330,17 @@ the command line go to the running process) and several windows ("New Window", "
 Window"; restored with the session). It is the first update that 0.3.0 can install.
 Version 0.3.2 adds the Windows installer with the choice of file types (also under All
 Settings → File Types) and bundles the symbol fonts for button icons and markers.
-Since 0.3.2 (not released yet): on Windows, a window that shrinks strongly within two seconds
+Version 0.3.3: on Windows, a window that shrinks strongly within two seconds
 of a change of screen scale or size (for example when a remote desktop session starts or
 ends) gets its previous size back (`app/window_size.rs`); `rfd` 0.18, `regex` 1.13.2 and `jiff`
-0.2.42. The release waits for `pin-project-lite` 0.2.19 (all older versions were yanked;
-published 2026-12-02, so usable from 2026-12-16 under the 14-day rule), until then the
-supply-chain check in CI fails.
+0.2.42, `pin-project-lite` 0.2.19. All older versions of `pin-project-lite` were yanked
+(fixes in its macro's checks); 0.2.19, published on 2026-12-02, was taken in before the usual
+14 days had passed by the owner's decision, because the yank fails the supply-chain check.
+From 0.3.3 on, releases are created as drafts with `SHA256SUMS.txt`.
 
 **Next steps, in order:**
 
-1. Test the update from 0.3.1 to 0.3.2 for real: on macOS (in `/Applications` as admin and as a
+1. Test the update from 0.3.2 to 0.3.3 for real: on macOS (in `/Applications` as admin and as a
    standard user, and in `~/Applications`) and on a real Windows PC (user folder and
    `C:\Program Files` with UAC). Also try CuneiEdit on Windows in general (typing, saving,
    printing with the new print dialog on a real printer) and check the `.exe` icon in

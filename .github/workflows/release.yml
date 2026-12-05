@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes a release for a pushed tag `v<version>`. Every release carries `update.txt`
+# Creates a draft release for a pushed tag `v<version>`. Every release carries `update.txt`
 # signed with the update key (secret CUNEIEDIT_UPDATE_KEY); without the key the release fails,
 # so no unsigned release can be published this way. Never create releases by hand.
 on:
@@ -135,7 +135,11 @@ jobs:
             windows-x86_64 "dist/CuneiEdit-$V-windows-x64.exe" > dist/update.txt
           cargo run --release --locked -q -p cuneiedit-update --bin cuneiedit-release -- sign dist/update.txt
           cat dist/update.txt
-      - name: Publish
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      # Only a draft: the owner checks it and publishes it by hand. Updates find a release
+      # only once it is published.
+      - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "CuneiEdit ${GITHUB_REF_NAME#v}" --notes-file notes.txt --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "CuneiEdit ${GITHUB_REF_NAME#v}" --notes-file notes.txt --verify-tag
