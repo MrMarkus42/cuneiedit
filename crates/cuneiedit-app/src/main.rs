@@ -44,7 +44,7 @@ fn main() -> eframe::Result {
         viewport: ViewportBuilder::default()
             .with_title("CuneiEdit")
             .with_inner_size([1000.0, 700.0])
-            .with_min_inner_size([400.0, 300.0])
+            .with_min_inner_size(app::MIN_WINDOW_SIZE)
             .with_drag_and_drop(true)
             .with_icon(Arc::new(IconData {
                 rgba: app_icon::rgba(app::ICON_SIZE),

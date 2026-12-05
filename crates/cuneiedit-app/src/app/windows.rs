@@ -32,6 +32,7 @@ impl CuneiEditApp {
             self.show_other_window(&ctx, index);
         }
 
+        self.guard_window_sizes(&ctx);
         self.windows.retain(|window| !window.closed_window);
         if self.closed_window {
             self.replace_main_window(&ctx);
@@ -56,7 +57,7 @@ impl CuneiEditApp {
         let builder = ViewportBuilder::default()
             .with_title(self.window_title.clone())
             .with_inner_size([1000.0, 700.0])
-            .with_min_inner_size([400.0, 300.0])
+            .with_min_inner_size(super::MIN_WINDOW_SIZE)
             .with_drag_and_drop(true)
             .with_icon(self.icon.clone());
         ctx.show_viewport_immediate(self.viewport, builder, |ui, _| {

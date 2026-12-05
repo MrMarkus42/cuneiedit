@@ -10,7 +10,7 @@
 //! - `navigation`: file tree and document map
 //! - `dialogs`, `preferences`: modal dialogs
 //! - `compare_view`: side-by-side comparison
-//! - `windows`: several windows in one process
+//! - `windows`: several windows in one process; `window_size`: sizes after display changes
 
 mod command;
 mod compare_view;
@@ -29,9 +29,10 @@ mod run;
 mod tab;
 mod toolbar;
 pub mod update;
+mod window_size;
 mod windows;
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
@@ -52,6 +53,7 @@ use self::keymap::Keymap;
 use self::navigation::FileTree;
 use self::panels::{Results, SymbolCache};
 use self::tab::Tab;
+pub use self::window_size::MIN_WINDOW_SIZE;
 use crate::compare::CompareView;
 use crate::find::{FindAction, FindBar};
 use crate::i18n::Texts;
@@ -135,6 +137,8 @@ app_state! {
         /// Window that had the focus last; files from outside open there.
         last_focused: ViewportId,
         next_window: u64,
+        /// Size history of each window, to undo shrinking by display changes.
+        window_sizes: HashMap<ViewportId, window_size::SizeGuard>,
         icon: Arc<IconData>,
     }
     window {
@@ -222,6 +226,7 @@ impl CuneiEditApp {
             windows: Vec::new(),
             last_focused: ViewportId::ROOT,
             next_window: 1,
+            window_sizes: HashMap::new(),
             icon: Arc::new(IconData {
                 rgba: crate::app_icon::rgba(ICON_SIZE),
                 width: ICON_SIZE,

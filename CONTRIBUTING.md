@@ -276,6 +276,8 @@ then on Windows (with the `.exe` and `.ico` in the same places under `target`):
 - The installer and the file type registration were tried on one Windows 11 PC only.
   Reinstalling applies the installer's choice again, even if it was changed in the settings
   since.
+- Restoring the window size after display changes (`app/window_size.rs`) is tested with
+  simulated sequences only, not yet with a real remote desktop session.
 - Not notarized yet (needs the Apple Developer Program and the secrets above): Gatekeeper warns
   on the first start. Settings and session files (`cuneiedit-app`) are not fuzzed yet.
 
@@ -327,6 +329,12 @@ the command line go to the running process) and several windows ("New Window", "
 Window"; restored with the session). It is the first update that 0.3.0 can install.
 Version 0.3.2 adds the Windows installer with the choice of file types (also under All
 Settings → File Types) and bundles the symbol fonts for button icons and markers.
+Since 0.3.2 (not released yet): on Windows, a window that shrinks strongly within two seconds
+of a change of screen scale or size (for example when a remote desktop session starts or
+ends) gets its previous size back (`app/window_size.rs`); `rfd` 0.18, `regex` 1.13.2 and `jiff`
+0.2.42. The release waits for `pin-project-lite` 0.2.19 (all older versions were yanked;
+published 2026-12-02, so usable from 2026-12-16 under the 14-day rule), until then the
+supply-chain check in CI fails.
 
 **Next steps, in order:**
 
