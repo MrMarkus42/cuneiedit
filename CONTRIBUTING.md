@@ -134,10 +134,11 @@ full programmer's editor. Primary platform is macOS; Windows and Linux follow.
   signatures; pure Rust, no dependencies, without default features).
 - **Every release is signed.** Releases are only made by pushing a tag `v<version>` (equal to
   the version in `Cargo.toml`); `.github/workflows/release.yml` builds macOS and Windows,
-  writes `update.txt` and signs it with the secret `CUNEIEDIT_UPDATE_KEY`, and fails without it.
-  It adds `SHA256SUMS.txt` and creates the release as a draft: the owner checks the draft and
-  publishes it (updates only see published releases). Never create releases by hand. The secret key is kept offline by the owner; losing
-  it means old versions can no longer update. To change keys, add the new public key to
+  writes `update.txt` and `SHA256SUMS.txt` and creates an **unsigned draft**. The owner signs it
+  on their own computer (see "Signing a release") and publishes it; updates only see published
+  releases, and one without `update.txt.sig` is not offered. Never create releases by hand and
+  never put the update key on GitHub or in CI. The key is an Ed25519 key, encrypted with a
+  passphrase; losing it means old versions can no longer update. To change keys, add the new public key to
   `PUBLIC_KEYS` one release before signing with it.
 - GitHub Actions are pinned by commit SHA (version as comment; Dependabot updates them);
   checkouts do not keep credentials.
@@ -162,7 +163,7 @@ cargo clippy --all-targets
 cargo fmt --all
 (cd fuzz && cargo +nightly fuzz run open -- -max_total_time=60)   # fuzz one target (nightly)
 ./packaging/macos/build-dmg.sh         # .app bundle and .dmg in target/dmg
-git tag -a v0.3.3 -m "Release notes" && git push origin v0.3.3   # signed draft release via CI
+git tag -a v0.3.3 -m "Release notes" && git push origin v0.3.3   # unsigned draft release via CI
 ```
 
 - Open `cuneiedit.code-workspace` in VS Code: recommended extensions, clippy on save, tasks for
@@ -342,6 +343,12 @@ yanked because of a minimum Rust version conflict, not a vulnerability; 1.0.230,
 2026-12-08, was taken in before 14 days had passed by the owner's decision, after a review of
 the changes in the published packages.
 
+Releases are no longer signed in CI (owner's decision, 2026-12-15): whoever took over the GitHub
+account or the workflow could have signed an update. The key itself is unchanged, so installed
+versions keep updating. It was stored as a GitHub Actions secret from 2026-11-09 on; changing it
+later needs a release that accepts both keys. The format stays Ed25519 in hex, not minisign,
+because installed versions expect it.
+
 **Next steps, in order:**
 
 1. Test the update from 0.3.2 to 0.3.3 for real: on macOS (in `/Applications` as admin and as a
@@ -358,6 +365,28 @@ the changes in the published packages.
    Windows code-signing certificate (SmartScreen).
 5. Later: fuzz settings and session parsing, Intel/universal macOS build,
    Linux packages, screenshots for the README, moved-block detection in compare.
+
+### Signing a release
+
+`packaging/sign-release.sh` runs in Git Bash (Windows) and needs the GitHub CLI and OpenSSL 3,
+which Git for Windows contains. Once, encrypt the existing key:
+
+```sh
+packaging/sign-release.sh protect-key ~/.cuneiedit-release/update-key.hex
+```
+
+For each release, after the workflow has created the draft:
+
+```sh
+packaging/sign-release.sh sign 0.3.4
+```
+
+It accepts only a draft whose tag equals the local one, downloads the files, checks
+`SHA256SUMS.txt` and that `update.txt` describes exactly these files, shows it, asks for the
+version and the passphrase, signs, verifies the signature against `PUBLIC_KEYS` and uploads
+`update.txt.sig`. Publish the draft only after that. The checks cannot tell whether GitHub built
+the files honestly; they do make sure that nothing is released without the owner.
+`packaging/test-sign-release.sh` tests all this with a throwaway key (also in CI).
 
 **Working conventions:** discuss in German, write code, comments, commits and docs in
 English. Docs and code never mention who or what wrote them. Ask before pushing, before new

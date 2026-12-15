@@ -158,7 +158,8 @@ before anything is installed. There is no telemetry, no account and no tracking.
   files, update information) are fuzzed on every change; the lexer is linear-time by design,
   so crafted files cannot freeze the editor.
 - Dependencies are checked for known vulnerabilities and licenses on every change and weekly.
-- Releases are built and signed by CI only; the macOS app uses the hardened runtime.
+- Releases are built by CI only and signed by the owner on their own computer; the macOS app uses
+  the hardened runtime.
 
 Found a vulnerability? Please report it privately – see [SECURITY.md](SECURITY.md).
 

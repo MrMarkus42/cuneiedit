@@ -1,8 +1,8 @@
 name: Release
 
-# Creates a draft release for a pushed tag `v<version>`. Every release carries `update.txt`
-# signed with the update key (secret CUNEIEDIT_UPDATE_KEY); without the key the release fails,
-# so no unsigned release can be published this way. Never create releases by hand.
+# Creates an unsigned draft release for a pushed tag `v<version>`. The owner checks and signs it
+# on their own computer with `packaging/sign-release.sh` and then publishes it. GitHub never
+# gets the update key. Never create releases by hand.
 on:
   push:
     tags: ["v*"]
@@ -125,20 +125,17 @@ jobs:
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN/,$d' > notes.txt
           if [ ! -s notes.txt ]; then echo "CuneiEdit ${GITHUB_REF_NAME#v}" > notes.txt; fi
-      - name: Write and sign update.txt
-        env:
-          CUNEIEDIT_UPDATE_KEY: ${{ secrets.CUNEIEDIT_UPDATE_KEY }}
+      - name: Write update.txt
         run: |
           V=${GITHUB_REF_NAME#v}
           cargo run --release --locked -q -p cuneiedit-update --bin cuneiedit-release -- manifest "$V" notes.txt \
             macos-aarch64 "dist/CuneiEdit-$V-macos-arm64.zip" \
             windows-x86_64 "dist/CuneiEdit-$V-windows-x64.exe" > dist/update.txt
-          cargo run --release --locked -q -p cuneiedit-update --bin cuneiedit-release -- sign dist/update.txt
           cat dist/update.txt
       - name: Checksums
         run: cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      # Only a draft: the owner checks it and publishes it by hand. Updates find a release
-      # only once it is published.
+      # Only a draft, without `update.txt.sig`: updates find a release only once it is published
+      # and install it only if it is signed.
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}

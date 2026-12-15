@@ -36,6 +36,11 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --locked
       - run: cargo test --locked
+      # macOS has no OpenSSL of its own; the owner signs on Windows.
+      - name: Test signing with a throwaway key
+        if: runner.os != 'macOS'
+        shell: bash
+        run: bash packaging/test-sign-release.sh
 
   supply-chain:
     runs-on: ubuntu-latest

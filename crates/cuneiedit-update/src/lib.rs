@@ -1,9 +1,9 @@
 //! Signed updates from the project's GitHub releases.
 //!
 //! Every release carries `update.txt` (see [`manifest`]) and its Ed25519 signature
-//! `update.txt.sig`, made by the release workflow with a key that is not stored on GitHub
-//! in plain form. The manifest names the file for each platform with its size and SHA-256,
-//! so one signature covers everything. Nothing is installed unless the signature is valid
+//! `update.txt.sig`, made by the owner on their own computer
+//! (`packaging/sign-release.sh`). The manifest names the file for each platform with its size
+//! and SHA-256, so one signature covers everything. Nothing is installed unless the signature is valid
 //! for one of [`PUBLIC_KEYS`], the version is newer than this build and the downloaded file
 //! matches the manifest.
 //!
