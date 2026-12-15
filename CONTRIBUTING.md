@@ -319,7 +319,7 @@ The feature checklist (menu by menu, with status and waves) is
 Keep this section up to date at the end of every working session, so work can continue
 seamlessly from here.
 
-**State (2026-12-05):** version 0.3.0 (beta) was the first release under the name CuneiEdit
+**State (2026-12-15):** version 0.3.0 (beta) was the first release under the name CuneiEdit
 (DMG, macOS ZIP, Windows EXE and ZIP, signed `update.txt`): all features of
 `docs/features.md` waves 1–3, 60 languages, Unicode printing, Windows print dialog,
 large-file performance, signed updates, fuzzing, hardened runtime. CI is green on macOS,
@@ -337,6 +337,10 @@ ends) gets its previous size back (`app/window_size.rs`); `rfd` 0.18, `regex` 1.
 (fixes in its macro's checks); 0.2.19, published on 2026-12-02, was taken in before the usual
 14 days had passed by the owner's decision, because the yank fails the supply-chain check.
 From 0.3.3 on, releases are created as drafts with `SHA256SUMS.txt`.
+Since 0.3.3 (unreleased): `serde`, `serde_core` and `serde_derive` 1.0.230. Version 1.0.229 was
+yanked because of a minimum Rust version conflict, not a vulnerability; 1.0.230, published on
+2026-12-08, was taken in before 14 days had passed by the owner's decision, after a review of
+the changes in the published packages.
 
 **Next steps, in order:**
 
